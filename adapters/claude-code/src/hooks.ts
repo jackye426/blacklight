@@ -46,10 +46,11 @@ process.stdin.on("end", () => {
 
 /** Build the Claude Code `settings.json` object that wires every hook to the emitter. */
 export function claudeCodeHooksSettings(emitterPath: string, traceFile: string): Record<string, unknown> {
+  const quotedEmitterPath = emitterPath.replace(/[\\"$`]/g, (c) => `\\${c}`);
   const hooks: Record<string, unknown> = {};
   for (const event of HOOK_EVENTS) {
     hooks[event] = [
-      { matcher: "*", hooks: [{ type: "command", command: `node "${emitterPath}" ${event}` }] },
+      { matcher: "*", hooks: [{ type: "command", command: `node "${quotedEmitterPath}" ${event}` }] },
     ];
   }
   return { env: { BLACKLIGHT_TRACE_FILE: traceFile }, hooks };
